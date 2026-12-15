@@ -6,6 +6,118 @@
 
 [技能说明 / Skill](SKILL.md) · [绘制计划 / Plan](references/plan.md) · [运行指南 / CLI](references/run.md) · [绘画方法 / Art direction](references/art.md)
 
+[**下载技能包 / Download v1.0.0**](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.0.0/agent-draw-v1.0.0.zip) · [SHA-256](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.0.0/SHA256SUMS.txt) · [发布说明 / Release notes](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.0.0)
+
+## 安装与加载 · Install and load
+
+**已经能看到 `/agent-draw`？** 直接上传图片并发送下面的指令。首次使用先做 12 秒试片，再按需要改为 90 秒。
+
+**Already have `/agent-draw`?** Attach an illustration and send one of these prompts. Start with a short sample before a full render.
+
+```text
+/agent-draw 把这张图做成 12 秒静音试片，保持构图，先看净线和草图。
+/agent-draw 保留纸张质感，人物先于背景，使用 source 模式制作 90 秒配乐视频。
+/agent-draw Extract clean line art only. Keep the fine hair strands.
+/agent-draw Create a 90-second speedpaint with music. Zoom in on the eyes, then return to the full composition.
+```
+
+### 1. 获取文件 · Get the files
+
+下载上方 ZIP 和校验文件到同一空目录，在该目录打开 PowerShell。选择技能包可直接得到 `agent-draw/`。使用 GitHub 源码压缩包时，将含 `SKILL.md` 的目录重命名为 `agent-draw`。
+
+Download the ZIP and its checksum to the same empty folder and open PowerShell there. The release ZIP contains one `agent-draw/` folder. If using the source archive, rename the directory containing `SKILL.md` to `agent-draw`.
+
+```powershell
+$zip = 'agent-draw-v1.0.0.zip'
+$hash = ((Get-Content -LiteralPath 'SHA256SUMS.txt' -Raw) -split '\s+')[0]
+if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $hash) { throw 'Checksum mismatch' }
+if (Test-Path './agent-draw') { throw 'Choose an empty folder' }
+Expand-Archive -LiteralPath $zip -DestinationPath .
+$skill = (Resolve-Path './agent-draw').Path
+$draw = Join-Path $skill 'scripts/draw.py'
+```
+
+### 2. 安装依赖 · Prepare the runtime
+
+Windows 实测环境为 64 位 Python 3.13、FFmpeg 和 FFprobe。将两个可执行文件加入 PATH，确保 FFmpeg 支持 libx264 和 AAC。首次安装需要网络，处理已有图片时可以离线运行。安装包不含 Python、FFmpeg 或第三方库。
+
+Tested on native Windows with 64-bit Python 3.13. Put FFmpeg and FFprobe on PATH with libx264 and AAC available. Initial dependency installation requires network access. The runtime and Python packages are separate from the ZIP.
+
+```powershell
+py -3.13 -V
+Get-Command ffmpeg, ffprobe
+py -3.13 -m pip install --user -r (Join-Path $skill 'scripts/requirements.txt')
+py -3.13 -B -X utf8 $draw doctor
+```
+
+若已有独立依赖目录，在运行前设置 `$env:AGENT_DRAW_DEPS` 指向它，可跳过重复安装。`doctor` 输出 `OK` 表示命令行环境可用。确保启动宿主的进程能访问同一套 Python、环境变量和 PATH。
+
+For an existing dependency directory, set `$env:AGENT_DRAW_DEPS` to that directory and skip reinstallation. `doctor` should print `OK`. Launch the host with the same Python environment, variables and PATH.
+
+### 3. 加载到 DeepSeek Harness · Load in DeepSeek Harness
+
+使用当前配置的技能管理器导入完整技能文件夹，或在能访问 `DSH_HOME` 的 PowerShell 中按下方手动安装。只使用命令行的用户可直接跳至第 4 步。
+
+Import the complete folder through the skill manager if available, or copy it to the active profile with the following commands. CLI users can skip to step 4.
+
+```powershell
+if (-not $env:DSH_HOME) { throw 'Set DSH_HOME to your active DSH profile directory first' }
+$skills = Join-Path $env:DSH_HOME 'skills'
+$dest = Join-Path $skills 'agent-draw'
+if (Test-Path $dest) { throw 'Existing installation. Back it up outside skills before upgrading.' }
+New-Item -ItemType Directory -Force -Path $skills | Out-Null
+Copy-Item -LiteralPath $skill -Destination $dest -Recurse
+Test-Path (Join-Path $dest 'SKILL.md')
+$draw = Join-Path $dest 'scripts/draw.py'
+py -3.13 -B -X utf8 $draw doctor
+```
+
+在新会话输入 `/agent-draw`，确认技能列表能找到它。上传一张图，发送“只输出线稿”检查脚本能否调用。升级时先把旧目录移到扫描目录之外备份，保留用户工程，再放入新版本。
+
+Open a new session, check that `/agent-draw` is listed and test it with an attached image and a line-only request. For upgrades, move the old skill outside the scanned directory as a backup and keep your projects separate.
+
+### 4. 独立命令行 · Standalone CLI
+
+在同一个 PowerShell 窗口，将原图放在当前目录并命名为 `art.png`。已有源码仓库时，在仓库根目录设置 `$draw = (Resolve-Path ./scripts/draw.py).Path`，使用独立工作目录。
+
+Keep the same PowerShell session and place `art.png` in your working directory. For a repository checkout, resolve `$draw = (Resolve-Path ./scripts/draw.py).Path` at its root, then switch to a separate working directory.
+
+```powershell
+py -3.13 -B -X utf8 $draw init ./demo ./art.png --seconds 12 --long-edge 720 --silent
+py -3.13 -B -X utf8 $draw preview ./demo
+Invoke-Item ./demo/runs/r0001/preview.jpg
+# 检查后渲染 / Render only after reviewing this run
+py -3.13 -B -X utf8 $draw render ./demo --reviewed r0001
+Invoke-Item ./demo/runs/r0001/drawing.mp4
+```
+
+`demo` 应为新目录。默认 90 秒、30 fps、长边 1536 像素，自动生成器乐。单独提线可在初始化后运行 `py -3.13 -B $draw line ./demo`。每次提线或试绘都会产生新编号，渲染时使用实际检查过的预览编号。
+
+Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge and a generated score. For ink only, run `py -3.13 -B $draw line ./demo` after initialization. Each line or preview command allocates a new run. Render the exact preview ID you inspected.
+
+| 需求 / Goal | 操作 / Action |
+|---|---|
+| 保留纹理 / Retain texture | `--finish source`，默认净线重绘 / default `--finish redraw` |
+| 纸纹或柔边 / Grain or soft edges | `--style paper` 或 / or `--style soft` |
+| 自带音乐 / Own music | `--audio ./music.wav`，PCM WAV 与视频等长 / match the video duration |
+| 调整镜头或笔顺 / Adjust shots or strokes | 修改 `demo/plan.json` 后重新试绘 / edit the plan and preview again |
+| 查看结果 / Review | `runs/rNNNN/finish.png` · `drawing.mp4` · `audit/contact.jpg` · `audit/report.json` |
+
+### 排错 · Troubleshooting
+
+- **找不到技能 / Missing skill** — 确认路径为 `skills/agent-draw/SKILL.md`，检查是否多套了一层目录。Check the active profile and remove any extra nesting.
+- **缺少模块 / Missing module** — 用 `py -3.13 -m pip` 为同一解释器安装依赖，在宿主环境重跑 `doctor`。Install into the same interpreter and rerun `doctor` from the host environment.
+- **找不到 FFmpeg / Missing FFmpeg** — 用 `Get-Command ffmpeg, ffprobe` 检查，修改 PATH 后重启宿主。Restart the host after changing PATH.
+- **计划已变 / Plan changed** — 重新 `preview`，查看新图后更新 `--reviewed`。Review the new preview and pass its run ID.
+
+快速命令行示例按几何轮廓和颜色分组。正式作品建议让 Agent 针对图片补全结构、分区与镜头。Quick CLI runs use geometry and palette fallbacks. For a finished piece, have the agent plan the construction, regions and camera for that image.
+
+### 验收 · Review
+
+查看各轮 `line-audit.json`、`process.json`、`finish.png`、`drawing.mp4` 与 `audit/contact.jpg`。逐笔回放需与静态墨量一致，四轮上色必须覆盖所有变化像素。请同时检查线条是否自然、光标是否跟手、镜头是否挡住笔尖。
+
+Review those artifacts and `audit/report.json`. The preview checks ink replay and coverage of changed pixels across all four passes. The encoded tail must stay below 4 RGB MAE against the chosen finish. That metric checks compression fidelity. Judge line quality, cursor motion and framing separately.
+
 ## 两部完整绘制过程 · Two full-length loops
 
 | 横版示例 · Landscape example | 竖版示例 · Portrait example |
@@ -41,40 +153,6 @@ Left is the previous engine, right is the current one. Watch the grain and pale 
 墨量 ≥ 40/255、八连通面积 1–12 像素的小块数，横图从 1,036 降到 3，竖图从 379 降到 4。只适用于这两张图和此阈值，需同时检查丢线。
 
 At ink coverage ≥ 40/255, isolated 8-connected components of 1–12 pixels fell from 1,036 to 3 on the landscape and from 379 to 4 on the portrait. These are two observations at one threshold. Check for lost detail as well.
-
-## 上手 · Quick start
-
-在已安装技能的会话上传插画并输入 `/agent-draw 先做干净线稿，人物先于背景，做成 90 秒绘制视频`。新工程默认使用 `redraw`，如需保留母版纹理可指定 `source`。
-
-With the skill installed, attach an illustration and ask `/agent-draw Create a 90-second speedpaint. Ink the subject before the background.` New projects default to `redraw`. Use `source` to paint back the original texture.
-
-### 本地命令 · Local CLI
-
-在仓库根目录执行。需 Python 3.13、FFmpeg 与 FFprobe，含 libx264 和 AAC。示例在仓库外写入工程。已有依赖可跳过安装。
-
-Run from the repository root with Python 3.13 and FFmpeg/FFprobe on PATH, including libx264 and AAC. The project stays outside the repository. Skip installation if dependencies are already available.
-
-```powershell
-$env:AGENT_DRAW_DEPS = 'E:/env/agent-draw/py313'
-py -3.13 -m pip install --target $env:AGENT_DRAW_DEPS -r scripts/requirements.txt
-py -3.13 -B scripts/draw.py doctor
-py -3.13 -B scripts/draw.py init ../demo ../art.png --seconds 90 --finish redraw
-py -3.13 -B scripts/draw.py preview ../demo
-# 先检查 preview.jpg / Inspect the preview before rendering
-py -3.13 -B scripts/draw.py render ../demo --reviewed r0001
-```
-
-- **定制 / Art direction** · 编辑 `../demo/plan.json` 中的 `guides`、`loose`、`regions`、`order`、`camera`。空白配置仅按轮廓与颜色推断。Edit these fields for meaningful anatomy, grouping and shot choices. Empty lists use geometric and palette fallbacks.
-- **风格 / Style** · `--style paper` 用于颗粒纸，`clean` 用于清晰线条，`soft` 用于柔边。Use `paper` for textured stock, `clean` for line art and `soft` for soft edges.
-- **声音 / Audio** · 默认生成器乐，`--silent` 静音，`--audio path.wav` 指定等时 PCM WAV。Choose a generated score, silence or a duration-matched WAV.
-- **单独提线 / Ink only** · `py -3.13 -B scripts/draw.py line ../demo`。每次试绘会新建编号，渲染时填写实际检查过的编号。Every preview creates a fresh run. Pass its reviewed ID to render.
-- **技能安装 / Skill install** · 将 `SKILL.md`、`agents/`、`assets/`、`references/`、`scripts/` 放在技能根目录下的 `agent-draw/`，保留目录结构。Copy these entries together into `agent-draw/` under the host skill directory.
-
-### 验收 · Review
-
-查看各轮 `line-audit.json`、`process.json`、`finish.png`、`drawing.mp4` 与 `audit/contact.jpg`。逐笔回放需与静态墨量一致，四轮上色必须覆盖所有变化像素。请同时检查线条是否自然、光标是否跟手、镜头是否挡住笔尖。
-
-Review those artifacts and `audit/report.json`. The preview checks ink replay and coverage of changed pixels across all four passes. The encoded tail must stay below 4 RGB MAE against the chosen finish. That metric checks compression fidelity. Judge line quality, cursor motion and framing separately.
 
 ## 逐段看 · Frame galleries
 
