@@ -48,12 +48,12 @@ def save_loop(source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cherry", type=Path, required=True)
-    parser.add_argument("--spring", type=Path, required=True)
+    parser.add_argument("--landscape", type=Path, required=True)
+    parser.add_argument("--portrait", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, source in (("cherry", args.cherry), ("spring", args.spring)):
+    for name, source in (("landscape", args.landscape), ("portrait", args.portrait)):
         source = source.resolve(strict=True)
         save_loop(source, args.out / f"{name}.gif")
         for index, second in enumerate(SECONDS, 1):

@@ -8,10 +8,10 @@
 
 ## 两部完整绘制过程 · Two full-length loops
 
-| 樱桃存档 · Cherry Save | 春樱来信 · Spring Letter |
+| 横版示例 · Landscape example | 竖版示例 · Portrait example |
 |:---:|:---:|
-| ![樱桃存档从白纸到定格 / Cherry Save full speedpaint](docs/gallery/cherry.gif) | ![春樱来信从白纸到定格 / Spring Letter full speedpaint](docs/gallery/spring.gif) |
-| 横幅 · Landscape · [GIF ↗](docs/gallery/cherry.gif) | 竖幅 · Portrait · [GIF ↗](docs/gallery/spring.gif) |
+| ![横版示例从白纸到定格 / Landscape full speedpaint](docs/gallery/landscape.gif) | ![竖版示例从白纸到定格 / Portrait full speedpaint](docs/gallery/portrait.gif) |
+| 横幅 · Landscape · [GIF ↗](docs/gallery/landscape.gif) | 竖幅 · Portrait · [GIF ↗](docs/gallery/portrait.gif) |
 
 两段动图与下方 24 张截图均来自此前完成的两部作品。每段完整保留 90 秒，缩为 360 帧、4 fps、无声循环。点击静帧查看原尺寸。新版净线效果见下方左右对照。
 
@@ -34,9 +34,9 @@ These GIFs and 24 stills come from the two original productions, before the engi
 
 Left is the previous engine, right is the current one. Watch the grain and pale shadows. Inspect lashes and stamens at full size because cleanup can also simplify intentional marks.
 
-![横版净线对照 / Cherry ink before and after](docs/gallery/cherry-lines.png)
+![横版净线对照 / Landscape ink before and after](docs/gallery/landscape-lines.png)
 
-![竖版净线对照 / Spring ink before and after](docs/gallery/spring-lines.png)
+![竖版净线对照 / Portrait ink before and after](docs/gallery/portrait-lines.png)
 
 墨量 ≥ 40/255、八连通面积 1–12 像素的小块数，横图从 1,036 降到 3，竖图从 379 降到 4。只适用于这两张图和此阈值，需同时检查丢线。
 
@@ -82,44 +82,44 @@ Review those artifacts and `audit/report.json`. The preview checks ink replay an
 
 Compare the two faces in the landscape, then look at the overlap between hair and blossoms in the portrait.
 
-### 樱桃存档 · Cherry Save
+### 横版示例 · Landscape example
 
 | 00:06 结构 / Construction | 00:15 草稿 / Sketch | 00:23 发束 / Hair |
 |:--:|:--:|:--:|
-| ![cherry 00:06 结构 / Construction](docs/gallery/cherry-01.jpg) | ![cherry 00:15 草稿 / Sketch](docs/gallery/cherry-02.jpg) | ![cherry 00:23 发束 / Hair](docs/gallery/cherry-03.jpg) |
+| ![landscape 00:06 结构 / Construction](docs/gallery/landscape-01.jpg) | ![landscape 00:15 草稿 / Sketch](docs/gallery/landscape-02.jpg) | ![landscape 00:23 发束 / Hair](docs/gallery/landscape-03.jpg) |
 
 | 00:31 衣饰 / Costume | 00:39 线稿 / Ink | 00:45 肤色与头发 / Skin & hair |
 |:--:|:--:|:--:|
-| ![cherry 00:31 衣饰 / Costume](docs/gallery/cherry-04.jpg) | ![cherry 00:39 线稿 / Ink](docs/gallery/cherry-05.jpg) | ![cherry 00:45 肤色与头发 / Skin & hair](docs/gallery/cherry-06.jpg) |
+| ![landscape 00:31 衣饰 / Costume](docs/gallery/landscape-04.jpg) | ![landscape 00:39 线稿 / Ink](docs/gallery/landscape-05.jpg) | ![landscape 00:45 肤色与头发 / Skin & hair](docs/gallery/landscape-06.jpg) |
 
 | 00:51 服装 / Fabrics | 00:57 平涂 / Flats | 01:06 明暗 / Shading |
 |:--:|:--:|:--:|
-| ![cherry 00:51 服装 / Fabrics](docs/gallery/cherry-07.jpg) | ![cherry 00:57 平涂 / Flats](docs/gallery/cherry-08.jpg) | ![cherry 01:06 明暗 / Shading](docs/gallery/cherry-09.jpg) |
+| ![landscape 00:51 服装 / Fabrics](docs/gallery/landscape-07.jpg) | ![landscape 00:57 平涂 / Flats](docs/gallery/landscape-08.jpg) | ![landscape 01:06 明暗 / Shading](docs/gallery/landscape-09.jpg) |
 
 | 01:14 精修 / Details | 01:21 场景 / Scene | 01:29 定格 / Hold |
 |:--:|:--:|:--:|
-| ![cherry 01:14 精修 / Details](docs/gallery/cherry-10.jpg) | ![cherry 01:21 场景 / Scene](docs/gallery/cherry-11.jpg) | ![cherry 01:29 定格 / Hold](docs/gallery/cherry-12.jpg) |
+| ![landscape 01:14 精修 / Details](docs/gallery/landscape-10.jpg) | ![landscape 01:21 场景 / Scene](docs/gallery/landscape-11.jpg) | ![landscape 01:29 定格 / Hold](docs/gallery/landscape-12.jpg) |
 
-### 春樱来信 · Spring Letter
+### 竖版示例 · Portrait example
 
 | 00:06 结构 / Construction | 00:15 草稿 / Sketch | 00:23 发束 / Hair |
 |:--:|:--:|:--:|
-| ![spring 00:06 结构 / Construction](docs/gallery/spring-01.jpg) | ![spring 00:15 草稿 / Sketch](docs/gallery/spring-02.jpg) | ![spring 00:23 发束 / Hair](docs/gallery/spring-03.jpg) |
+| ![portrait 00:06 结构 / Construction](docs/gallery/portrait-01.jpg) | ![portrait 00:15 草稿 / Sketch](docs/gallery/portrait-02.jpg) | ![portrait 00:23 发束 / Hair](docs/gallery/portrait-03.jpg) |
 
 | 00:31 衣饰 / Costume | 00:39 线稿 / Ink | 00:45 肤色与头发 / Skin & hair |
 |:--:|:--:|:--:|
-| ![spring 00:31 衣饰 / Costume](docs/gallery/spring-04.jpg) | ![spring 00:39 线稿 / Ink](docs/gallery/spring-05.jpg) | ![spring 00:45 肤色与头发 / Skin & hair](docs/gallery/spring-06.jpg) |
+| ![portrait 00:31 衣饰 / Costume](docs/gallery/portrait-04.jpg) | ![portrait 00:39 线稿 / Ink](docs/gallery/portrait-05.jpg) | ![portrait 00:45 肤色与头发 / Skin & hair](docs/gallery/portrait-06.jpg) |
 
 | 00:51 服装 / Fabrics | 00:57 平涂 / Flats | 01:06 明暗 / Shading |
 |:--:|:--:|:--:|
-| ![spring 00:51 服装 / Fabrics](docs/gallery/spring-07.jpg) | ![spring 00:57 平涂 / Flats](docs/gallery/spring-08.jpg) | ![spring 01:06 明暗 / Shading](docs/gallery/spring-09.jpg) |
+| ![portrait 00:51 服装 / Fabrics](docs/gallery/portrait-07.jpg) | ![portrait 00:57 平涂 / Flats](docs/gallery/portrait-08.jpg) | ![portrait 01:06 明暗 / Shading](docs/gallery/portrait-09.jpg) |
 
 | 01:14 精修 / Details | 01:21 场景 / Scene | 01:29 定格 / Hold |
 |:--:|:--:|:--:|
-| ![spring 01:14 精修 / Details](docs/gallery/spring-10.jpg) | ![spring 01:21 场景 / Scene](docs/gallery/spring-11.jpg) | ![spring 01:29 定格 / Hold](docs/gallery/spring-12.jpg) |
+| ![portrait 01:14 精修 / Details](docs/gallery/portrait-10.jpg) | ![portrait 01:21 场景 / Scene](docs/gallery/portrait-11.jpg) | ![portrait 01:29 定格 / Hold](docs/gallery/portrait-12.jpg) |
 
 ## 复现 · Reproduce
 
 `py -3.13 -B -m unittest discover -s tests` · 运行笔触与分区测试。Run the stroke and region tests.
 
-`py -3.13 -B tools/gallery.py --cherry cherry.mp4 --spring spring.mp4 --out ../gallery` · 从本地两部 90 秒原片生成图集。Build the gallery from the two original 90-second videos. The repository contains silent previews and stills only.
+`py -3.13 -B tools/gallery.py --landscape landscape.mp4 --portrait portrait.mp4 --out ../gallery` · 从本地两部 90 秒原片生成图集。Build the gallery from the two original 90-second videos. The repository contains silent previews and stills only.
