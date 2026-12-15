@@ -31,6 +31,6 @@ py -3.13 -X utf8 -B $draw verify '新作' '新作/runs/r0002/drawing.mp4'
 - 从成片抽帧看定位线淡出、睫毛边缘、发丝交叠、背景后置和定格。跳变时先检查是否有过大的 rest 区域、镜头回拉过急或强反光过早出现。视觉问题需改稿重做，不能只凭误差通过。
 - 输出为 H.264 YUV420P，音轨可选 AAC 48 kHz 立体声。程序按原比例取偶数尺寸，线稿独立导出按原尺寸，视频过程图长边最多 1800，定格来自所选完成稿。大图先用较短测试，超高分辨率留意细节和内存。
 
-## V2 复核
+## 切换与复测
 
-`init` 支持 `--finish redraw` 和 `--finish source`。先看 `finish.png` 与母版结构是否相符。渲染用本轮 finish.png 作为编码参考。独立 verify 的重绘模式在原 runs/rNNNN 旁读取相应 finish.png，保留原工程。`motion.npz` 记录各阶段的 spans、points、times，分别表示动作边界和工具、位置与半径、接触时间。测试或修改后新建试绘轮次。
+在 init 时指定 `--mode exact`、`--mode balanced` 或 `--mode diffusion`。默认平衡。旧命令只给 `--finish source` 等价精确复刻，只给 `--finish redraw` 等价扩散重绘。重新 preview 后再 render，之前版本的预览不能直接混用。按 process.json 区分时间图和变宽笔刷的检查项。

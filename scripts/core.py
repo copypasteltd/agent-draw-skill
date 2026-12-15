@@ -55,7 +55,10 @@ def finite(vals):
 
 def validate(p):
     default=read(HERE.parent/'assets'/'plan.json')
-    p.setdefault('finish','source')  # compatibility for existing plans
+    p.setdefault('mode','diffusion' if 'finish' in p else 'exact')
+    need(p['mode'] in ('balanced','exact','diffusion'), 'unknown rendering mode')
+    p.setdefault('finish','redraw' if p['mode']=='diffusion' else 'source')
+    if p['mode']!='diffusion': p['finish']='source'
     p.setdefault('ink_detail',1)
     need(p['finish'] in ('source','redraw') and .5<=p['ink_detail']<=1.5,'invalid finish or ink_detail')
     need(set(p)==set(default) and p['schema']==1, 'missing/unknown plan keys or schema')
@@ -93,7 +96,10 @@ def init(args):
     p=read(HERE.parent/'assets'/'plan.json')
     for k in ('seconds','fps','long_edge','style','seed'):
         if getattr(args,k) is not None:p[k]=getattr(args,k)
-    if args.finish:p['finish']=args.finish
+    if args.mode:p['mode']=args.mode
+    elif args.finish:p['mode']='diffusion' if args.finish=='redraw' else 'exact'
+    if p['mode']=='diffusion':p['finish']=args.finish or 'redraw'
+    else:need(args.finish!='redraw','--finish redraw requires --mode diffusion')
     if args.silent:p['audio']='silent'
     if args.audio:
         need(args.audio.is_file() and args.audio.suffix.lower()=='.wav','audio must be a local WAV')

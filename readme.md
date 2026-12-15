@@ -1,12 +1,60 @@
 # Agent Draw · 从插画重建手绘过程
 
+## 两部完整绘制过程 · Two full-length loops
+
+| 横版示例 · Landscape example | 竖版示例 · Portrait example |
+|:---:|:---:|
+| ![横版示例从白纸到定格 / Landscape full speedpaint](docs/gallery/landscape.gif) | ![竖版示例从白纸到定格 / Portrait full speedpaint](docs/gallery/portrait.gif) |
+| 横幅 · Landscape · [GIF ↗](docs/gallery/landscape.gif) | 竖幅 · Portrait · [GIF ↗](docs/gallery/portrait.gif) |
+| ![横版成品 / Landscape finish](docs/gallery/landscape-12.jpg) | ![竖版成品 / Portrait finish](docs/gallery/portrait-12.jpg) |
+
+两段动图与下方 24 张截图均来自此前完成的两部作品。每段完整保留 90 秒，缩为 360 帧、4 fps、无声循环。点击静帧查看原尺寸。新版净线效果见下方左右对照。
+
+These GIFs and 24 stills come from the two original productions, before the engine update. Each silent loop spans the full 90 seconds at 4 fps (360 frames). Open a still for the original frame size. The side-by-side ink comparisons below show the updated engine.
+
+## 芙兰朵露 · Flandre Scarlet
+
+| 平衡模式 · Balanced | 成品与对照 · Finished work |
+|:---:|:---:|
+| ![芙兰朵露 90 秒全程 / Full 90-second balanced loop](docs/gallery/flandre-balanced.gif) | ![精确、平衡、扩散 / Exact, balanced, diffusion](docs/gallery/flandre-finish.jpg) |
+
+**同一张图，三种绘制过程。** 下图从左至右为精确复刻、平衡、扩散重绘。放大看帽檐、手指和玫瑰。精确和平衡以同一张母版收尾，主要区别在中途的线条与铺色。
+
+**Same artwork, three processes.** Left to right: exact, balanced and diffusion. Compare the bonnet, fingers and rose. Exact and balanced end on the same master. Watch the intermediate lines and color rhythm.
+
+![芙兰朵露线稿对照 / Flandre line comparison](docs/gallery/flandre-line.jpg)
+
+| 模式 / Mode | 适用与取舍 | When to use |
+|---|---|---|
+| 精确复刻 `exact` | 初版提线、时间图与原画定格。保留细节，也可能保留纸纹。 | Original raster sequence and source hold. Keeps fine texture and possible speckles. |
+| **平衡 `balanced`** | **新工程默认**。沿用初版轮廓，压制弱边和碎点，转折放慢，区域内连续铺色。 | **Default for new projects.** Preserve contours, filter fine noise and sweep through each region continuously. |
+| 扩散重绘 `diffusion` | 保留上一代变宽笔刷、切线拼接与桶填。适合明显的重绘效果，局部可能弯折或跳色。 | Variable-width strokes and bucket fills. Expect stylized joins and occasional abrupt fills. This label refers to the drawing method, with no generative diffusion model. |
+
+### 铺色节奏 · Flat-color pacing
+
+同一张母版、同一构图和运镜，测量 40–57 秒内 509 对相邻帧。两片均为恒定 30 fps。下表只反映这次案例，运镜也会影响帧差。
+
+Same source, framing and camera. Both encodes run at a steady 30 fps. The measurements cover 509 frame pairs from 40 to 57 seconds. Camera motion affects these figures.
+
+| 指标 / Metric | 扩散 / Diffusion | 平衡 / Balanced |
+|---|---:|---:|
+| 低变化帧对 / Low-change pairs | 214 | 2 |
+| 最长连续低变化 / Longest quiet stretch | 1.33 s | 0.067 s |
+| 大面积突变 / Large color jumps | 14 | 0 |
+
+[测量脚本 / Measurement tool](tools/cadence.py) · `py -3.13 -B tools/cadence.py demo.mp4 --start 40 --end 57`
+
+长边缩到 384 后，RGB 平均绝对差小于 0.1 算低变化。至少 5% 的像素变化达 20 且任一通道全图均值变化达 2 时算跳色。
+
+At a 384 px long edge, low change means RGB MAE below 0.1 on a 0–255 scale. A jump requires at least 5% of pixels with MAE ≥20 and a mean shift ≥2 in any full-frame channel.
+
 **一张图，一段可回放的绘画过程。** 从白纸开始，设计辅助线、草稿与局部特写，让笔尖沿轮廓走完，再按区域填色和精修。
 
 **One illustration, a replayable drawing sequence.** Plan the construction and close-ups, trace clean contours, then build color and texture in regional passes. The sequence is inferred from the artwork. A flattened image cannot reveal the artist’s original history or tablet pressure.
 
 [技能说明 / Skill](SKILL.md) · [绘制计划 / Plan](references/plan.md) · [运行指南 / CLI](references/run.md) · [绘画方法 / Art direction](references/art.md)
 
-[**下载技能包 / Download v1.0.0**](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.0.0/agent-draw-v1.0.0.zip) · [SHA-256](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.0.0/SHA256SUMS.txt) · [发布说明 / Release notes](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.0.0)
+[下载三模式源码 / Download all three modes](https://github.com/copypasteltd/agent-draw-skill/archive/refs/heads/main.zip) · [旧版 v1.0.0 / Legacy release](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.0.0)
 
 ## 安装与加载 · Install and load
 
@@ -16,24 +64,20 @@
 
 ```text
 /agent-draw 把这张图做成 12 秒静音试片，保持构图，先看净线和草图。
-/agent-draw 保留纸张质感，人物先于背景，使用 source 模式制作 90 秒配乐视频。
+/agent-draw 保留纸张质感，人物先于背景，使用平衡模式制作 90 秒配乐视频。
 /agent-draw Extract clean line art only. Keep the fine hair strands.
 /agent-draw Create a 90-second speedpaint with music. Zoom in on the eyes, then return to the full composition.
 ```
 
 ### 1. 获取文件 · Get the files
 
-下载上方 ZIP 和校验文件到同一空目录，在该目录打开 PowerShell。选择技能包可直接得到 `agent-draw/`。使用 GitHub 源码压缩包时，将含 `SKILL.md` 的目录重命名为 `agent-draw`。
+三模式使用 main 分支。下载源码并解压，或在空目录执行以下命令。已发布的 v1.0.0 没有 `--mode` 参数。
 
-Download the ZIP and its checksum to the same empty folder and open PowerShell there. The release ZIP contains one `agent-draw/` folder. If using the source archive, rename the directory containing `SKILL.md` to `agent-draw`.
+Use the main branch for all three modes. Extract the source archive or run the commands below in a fresh directory. The earlier v1.0.0 release predates `--mode`.
 
 ```powershell
-$zip = 'agent-draw-v1.0.0.zip'
-$hash = ((Get-Content -LiteralPath 'SHA256SUMS.txt' -Raw) -split '\s+')[0]
-if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $hash) { throw 'Checksum mismatch' }
-if (Test-Path './agent-draw') { throw 'Choose an empty folder' }
-Expand-Archive -LiteralPath $zip -DestinationPath .
-$skill = (Resolve-Path './agent-draw').Path
+git clone https://github.com/copypasteltd/agent-draw-skill.git agent-draw
+$skill = (Resolve-Path ./agent-draw).Path
 $draw = Join-Path $skill 'scripts/draw.py'
 ```
 
@@ -83,7 +127,7 @@ Open a new session, check that `/agent-draw` is listed and test it with an attac
 Keep the same PowerShell session and place `art.png` in your working directory. For a repository checkout, resolve `$draw = (Resolve-Path ./scripts/draw.py).Path` at its root, then switch to a separate working directory.
 
 ```powershell
-py -3.13 -B -X utf8 $draw init ./demo ./art.png --seconds 12 --long-edge 720 --silent
+py -3.13 -B -X utf8 $draw init ./demo ./art.png --mode balanced --seconds 12 --long-edge 720 --silent
 py -3.13 -B -X utf8 $draw preview ./demo
 Invoke-Item ./demo/runs/r0001/preview.jpg
 # 检查后渲染 / Render only after reviewing this run
@@ -97,7 +141,7 @@ Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge 
 
 | 需求 / Goal | 操作 / Action |
 |---|---|
-| 保留纹理 / Retain texture | `--finish source`，默认净线重绘 / default `--finish redraw` |
+| 保留纹理 / Retain texture | `--mode exact` 或 / or `--mode balanced` |
 | 纸纹或柔边 / Grain or soft edges | `--style paper` 或 / or `--style soft` |
 | 自带音乐 / Own music | `--audio ./music.wav`，PCM WAV 与视频等长 / match the video duration |
 | 调整镜头或笔顺 / Adjust shots or strokes | 修改 `demo/plan.json` 后重新试绘 / edit the plan and preview again |
@@ -114,22 +158,11 @@ Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge 
 
 ### 验收 · Review
 
-查看各轮 `line-audit.json`、`process.json`、`finish.png`、`drawing.mp4` 与 `audit/contact.jpg`。逐笔回放需与静态墨量一致，四轮上色必须覆盖所有变化像素。请同时检查线条是否自然、光标是否跟手、镜头是否挡住笔尖。
+精确和平衡使用时间图，按部位检查连续性。扩散模式额外检查 `process.json` 的 `ink_mismatch` 和 `missed`。三种模式都要查看预览及成片联系表。
 
-Review those artifacts and `audit/report.json`. The preview checks ink replay and coverage of changed pixels across all four passes. The encoded tail must stay below 4 RGB MAE against the chosen finish. That metric checks compression fidelity. Judge line quality, cursor motion and framing separately.
+Inspect continuity for exact and balanced time maps. Diffusion additionally checks ink replay and paint coverage. Review the preview and encoded contact sheet in all modes.
 
-## 两部完整绘制过程 · Two full-length loops
-
-| 横版示例 · Landscape example | 竖版示例 · Portrait example |
-|:---:|:---:|
-| ![横版示例从白纸到定格 / Landscape full speedpaint](docs/gallery/landscape.gif) | ![竖版示例从白纸到定格 / Portrait full speedpaint](docs/gallery/portrait.gif) |
-| 横幅 · Landscape · [GIF ↗](docs/gallery/landscape.gif) | 竖幅 · Portrait · [GIF ↗](docs/gallery/portrait.gif) |
-
-两段动图与下方 24 张截图均来自此前完成的两部作品。每段完整保留 90 秒，缩为 360 帧、4 fps、无声循环。点击静帧查看原尺寸。新版净线效果见下方左右对照。
-
-These GIFs and 24 stills come from the two original productions, before the engine update. Each silent loop spans the full 90 seconds at 4 fps (360 frames). Open a still for the original frame size. The side-by-side ink comparisons below show the updated engine.
-
-## 笔触怎么变了 · How the brush works
+## 扩散重绘的笔刷 · Diffusion brush mechanics
 
 | 步骤 / Pass | 中文 | English |
 |---|---|---|

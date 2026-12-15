@@ -39,7 +39,20 @@ class StrokeTests(unittest.TestCase):
 
     def test_mode(self):
         p=read(HERE.parent/'assets'/'plan.json');validate(p)
-        self.assertEqual(p.pop('finish'),'redraw');validate(p)
-        self.assertEqual(p['finish'],'source')
+        self.assertEqual((p['mode'],p['finish']),('balanced','source'))
+        p.pop('mode');validate(p);self.assertEqual(p['mode'],'diffusion')
+        p.pop('mode');p.pop('finish');validate(p);self.assertEqual(p['mode'],'exact')
         p['ink_detail']=0
+        with self.assertRaises(ValueError):validate(p)
+
+    def test_sweep_progress(self):
+        from balanced import sweeps
+        z=np.zeros((100,150),np.uint8);a=np.zeros((100,150,3),np.uint8)
+        times,_=sweeps(z,[0],a,255-a,np.random.default_rng(42),0)
+        counts=np.histogram(times,bins=30,range=(0,1))[0]
+        self.assertGreater(counts.min(),300)
+        self.assertLess(counts.max(),650)
+
+    def test_unknown_mode(self):
+        p=read(HERE.parent/'assets'/'plan.json');p['mode']='unknown'
         with self.assertRaises(ValueError):validate(p)

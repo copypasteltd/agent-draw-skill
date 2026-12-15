@@ -12,13 +12,14 @@ def main():
             c.add_argument('source',type=Path)
             for k in ('seconds','fps','long-edge','seed'):c.add_argument('--'+k,type=int)
             c.add_argument('--style',choices=['clean','paper','soft'])
+            c.add_argument('--mode',choices=['exact','balanced','diffusion'])
             c.add_argument('--finish',choices=['source','redraw'])
             g=c.add_mutually_exclusive_group();g.add_argument('--audio',type=Path);g.add_argument('--silent',action='store_true')
         elif cmd=='render':c.add_argument('--reviewed',required=True)
         elif cmd=='verify':c.add_argument('movie',type=Path)
     args=parser.parse_args();cmd=args.cmd
     if cmd=='doctor':
-        import layers, strokes, movie, score, audit
+        import layers, strokes, movie, score, audit, legacy, balanced
         for tool in ('ffprobe','ffmpeg'):
             print(sp.check_output([tool,'-version']).splitlines()[0].decode())
         enc=sp.check_output(['ffmpeg','-hide_banner','-encoders'])
@@ -30,8 +31,7 @@ def main():
     if cmd=='verify':
         from audit import verify
         movie=args.movie.resolve(strict=True);reference=master
-        if p['finish']=='redraw':
-            need(movie.parent.parent==root/'runs','verify redraw inside its original run')
+        if movie.parent.parent==root/'runs' and (movie.parent/'finish.png').is_file():
             reference=movie.parent/'finish.png'
             need(sha(reference)==read(movie.parent/'proof.json')['files']['finish.png'],'changed finish')
         target=new_run(root);print(target,flush=True);r=verify(movie,reference,p,target);print('OK',r['mae']);return
@@ -45,26 +45,30 @@ def main():
         info=read(folder/'proof.json')
         need(sha(folder/'plan.json')==info['files']['plan.json'],'reviewed plan snapshot changed')
         need(p==read(folder/'plan.json') and sha(master)==info['master'],'plan or master changed: redo preview')
-        need(info.get('engine')==2,'old preview: run preview again')
+        need(info.get('engine')==3,'old preview: run preview again')
         for name in ('line.png','flat.png','shadow.png','light.png','motion.npz','preview.jpg','regions.png','finish.png','line-audit.json','process.json'):
             need(sha(folder/name)==info['files'][name], 'preview asset changed: '+name)
         if p['audio']=='wav':need(sha(root/'music.wav')==info['wav'],'audio changed: redo preview')
         need(not (folder/'drawing.mp4').exists() and not (folder/'audit').exists(),'already rendered: make a new preview')
         target=folder/'audit';target.mkdir();mp4=encode(folder,root,image(master),p)
         r=verify(mp4,folder/'finish.png',p,target);print('OK',mp4,'finish MAE',r['mae']);return
-    from layers import separate, regions
+    from layers import regions
+    if p['mode']=='diffusion':
+        from layers import separate
+        from strokes import plan_motion
+    elif p['mode']=='exact':from legacy import separate,plan_motion
+    else:from balanced import separate,plan_motion
     original=image(master);h,w=original.shape[:2];rgb=original
     if cmd!='line' and max(h,w)>1800:rgb=cv.resize(original,size(w,h,1800),interpolation=cv.INTER_AREA)
     folder=new_run(root);print('run',folder,flush=True);dump(folder/'plan.json',p)
     data=separate(rgb,p,folder,cmd=='line')
     if cmd=='line':print(folder/'line.png');return
-    from strokes import plan_motion
     from movie import proof
     ink,clean,labels,stages=data;z,order=regions(clean,p,labels,folder)
     counts=plan_motion(p,stages,ink,z,order,folder);proof(folder,original,p)
     missing=[k for k in ['guides','loose','regions'] if not p[k]]
     files={f.name:sha(f) for f in folder.iterdir() if f.is_file()}
-    dump(folder/'proof.json',dict(engine=2,master=sha(master),files=files,counts=counts,automatic=missing,wav=sha(root/'music.wav') if p['audio']=='wav' else None))
+    dump(folder/'proof.json',dict(engine=3,mode=p['mode'],master=sha(master),files=files,counts=counts,automatic=missing,wav=sha(root/'music.wav') if p['audio']=='wav' else None))
     print(counts,'automatic:',missing,folder/'preview.jpg')
 
 if __name__=='__main__':

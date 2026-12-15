@@ -7,6 +7,9 @@ from strokes import Replay
 from layers import blend
 
 def make_scene(folder, master, p):
+    if p['mode']!='diffusion':
+        from legacy import make_scene as mapped
+        return mapped(folder,master,p)
     with np.load(folder/'motion.npz',allow_pickle=False) as data:
         schedules=[tuple(data[k+str(i)] for k in ('spans','points','times')) for i in range(7)]
     z=image(folder/'regions.png')[:,:,0].copy()
