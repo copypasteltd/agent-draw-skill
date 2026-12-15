@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.mp4
+*.wav
+*.npz
+*.npy
+*.zip
+runs/
+master.png
+source.json
+/.venv/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

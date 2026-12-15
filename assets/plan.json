@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "seconds": 90,
+  "fps": 30,
+  "long_edge": 1536,
+  "style": "clean",
+  "seed": 37,
+  "audio": "score",
+  "cursor": true,
+  "colors": 15,
+  "strength": 1,
+  "basis": [
+    1,
+    1
+  ],
+  "guides": [],
+  "loose": [],
+  "regions": [],
+  "order": {
+    "ink": [],
+    "flat": [],
+    "finish": []
+  },
+  "camera": [],
+  "cuts": [
+    0,
+    0.066667,
+    0.188889,
+    0.444444,
+    0.633333,
+    0.722222,
+    0.8,
+    0.944444,
+    1
+  ],
+  "ink_detail": 1,
+  "finish": "redraw"
+}

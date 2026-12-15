@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Draw · 手绘过程重建"
+  short_description: "从参考插画拆解草图、线稿与分区色层，逐笔合成配乐绘画视频"
+  default_prompt: "用 $agent-draw 将这张参考图拆解成手绘阶段，保留原构图，先检查试绘再制作完整绘画视频。"
