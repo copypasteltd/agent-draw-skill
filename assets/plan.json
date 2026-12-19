@@ -37,5 +37,14 @@
   "finish": "source",
   "mode": "balanced",
   "humanize": false,
-  "parts": []
+  "parts": [],
+  "real_artist": false,
+  "studio": {
+    "palette": true,
+    "rotation": true,
+    "revisions": 3,
+    "angle_limit": 26,
+    "rough_opacity": 0.17,
+    "side": "left"
+  }
 }

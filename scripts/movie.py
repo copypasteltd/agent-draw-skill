@@ -7,6 +7,9 @@ from strokes import Replay
 from layers import blend
 
 def make_scene(folder, master, p):
+    if p.get('real_artist'):
+        from studio import scene
+        return scene(folder,master,p)
     if p.get('humanize'):
         from human import scene
         return scene(folder,master,p)
@@ -74,6 +77,9 @@ def proof(folder,master,p):
                 # Full-strength blue pencil before lowering its opacity.
                 save(folder/(name+'.png'),frame(t,clean=True))
     sheet(folder/'preview.jpg',arr,labels)
+    if p.get('real_artist'):
+        from studio import review
+        review(folder,p,frame)
 
 def encode(folder,root,master,p):
     frame=make_scene(folder,master,p);fps=p['fps'];sec=p['seconds'];w,h=size(master.shape[1],master.shape[0],p['long_edge'])

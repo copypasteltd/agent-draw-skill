@@ -56,6 +56,14 @@ def finite(vals):
 def validate(p):
     default=read(HERE.parent/'assets'/'plan.json')
     p.setdefault('humanize',False);p.setdefault('parts',[])
+    p.setdefault('real_artist',False)
+    opt=p.setdefault('studio',{})
+    need(type(p['real_artist']) is bool and isinstance(opt,dict),'real_artist must be bool; studio must be object')
+    need(set(opt)<=set(default['studio']),'unknown studio option')
+    for name,value in default['studio'].items():opt.setdefault(name,value)
+    need(all(type(opt[k]) is bool for k in ('rotation','palette')) and opt['side'] in ('left','right'),'invalid studio widgets')
+    need(type(opt['revisions']) is int and 0<=opt['revisions']<=8,'studio.revisions: 0..8')
+    need(finite([opt['rough_opacity'],opt['angle_limit']]) and .04<=opt['rough_opacity']<=.45 and 0<=opt['angle_limit']<=105,'studio rough_opacity 0.04..0.45, angle_limit 0..105')
     p.setdefault('mode','diffusion' if 'finish' in p else 'exact')
     need(p['mode'] in ('balanced','exact','diffusion'), 'unknown rendering mode')
     p.setdefault('finish','redraw' if p['mode']=='diffusion' else 'source')
@@ -100,6 +108,7 @@ def init(args):
     for k in ('seconds','fps','long_edge','style','seed'):
         if getattr(args,k) is not None:p[k]=getattr(args,k)
     p['humanize']=getattr(args,'humanize',False)
+    p['real_artist']=getattr(args,'real_artist',False)
     if args.mode:p['mode']=args.mode
     elif args.finish:p['mode']='diffusion' if args.finish=='redraw' else 'exact'
     if p['mode']=='diffusion':p['finish']=args.finish or 'redraw'

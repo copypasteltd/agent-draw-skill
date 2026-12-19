@@ -12,9 +12,24 @@
 
 These GIFs and 24 stills come from the two original productions, before the engine update. Each silent loop spans the full 90 seconds at 4 fps (360 frames). Open a still for the original frame size. The side-by-side ink comparisons below show the updated engine.
 
+## 真人笔法 · Studio replay · v1.2.0
+
+[**下载技能包 / Download ZIP**](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.2.0/agent-draw-v1.2.0.zip) · [SHA-256](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.2.0/SHA256SUMS.txt) · [发布说明 / Release notes](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.2.0)
+
+使用 `--real-artist` 或 `--真人笔法` 开启试笔、局部撤回重画、分段淡稿、吸管取色、HSV 调色和画布转正。默认关闭，三种基础模式均可用；不必同时指定 `--humanize`。这些动作是根据画稿模拟的创作流程，不是原画师的录屏。
+
+Add `--real-artist` to any mode for reversible trial strokes, progressive draft opacity, color sampling, a live HSV picker and canvas rotation. It is off by default and works without `--humanize`. This is a simulated workflow, not a recording of the original artist.
+
+```text
+/agent-draw 平衡模式，开启真人笔法，左侧显示色轮，画布转角不超过 25 度，最多撤回两次。
+/agent-draw Enable studio replay with a right-side picker, up to two revisions and a 25-degree rotation limit.
+```
+
+[配置与复核 · Studio settings](references/studio.md)
+
 ## 拟人笔法 · Humanized brushwork · v1.1.0
 
-[**下载技能 / Skill ZIP**](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.1.0/agent-draw-v1.1.0.zip) · [SHA-256](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.1.0/SHA256SUMS.txt) · [角色与色票配置 / Guide](references/humanize.md)
+[角色与色票配置 / Humanized brushwork guide](references/humanize.md)
 
 在三种模式上单独打开 `--humanize` 或 `--拟人笔法`。默认关闭。先画主体大形和握持关系，再画内部线、装饰与背景。底色、首影、深影、亮部各自选色；普通着色同一帧最多一种前景颜料。最后才按区域恢复纹理。
 
@@ -77,7 +92,7 @@ At a 384 px long edge, low change means RGB MAE below 0.1 on a 0–255 scale. A 
 
 [技能说明 / Skill](SKILL.md) · [绘制计划 / Plan](references/plan.md) · [运行指南 / CLI](references/run.md) · [绘画方法 / Art direction](references/art.md)
 
-[源码 / Source](https://github.com/copypasteltd/agent-draw-skill) · [正式版本 / Release v1.1.0](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.1.0)
+[源码 / Source](https://github.com/copypasteltd/agent-draw-skill) · [正式版本 / Release v1.2.0](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.2.0)
 
 ## 安装与加载 · Install and load
 
@@ -94,12 +109,26 @@ At a 384 px long edge, low change means RGB MAE below 0.1 on a 0–255 scale. A 
 
 ### 1. 获取文件 · Get the files
 
-下载 v1.1.0 的技能 ZIP，解压后将 `$skill` 指向包含 `SKILL.md` 的 `agent-draw` 目录。或在空目录按下面的命令下载指定版本源码。
+下载 v1.2.0 的 ZIP 和 SHA256SUMS.txt，在同一空目录打开 PowerShell。选择以下一种方法。
 
-Extract the v1.1.0 skill ZIP and set `$skill` to the directory containing `SKILL.md`, or clone the tagged source in an empty directory.
+Download the v1.2.0 ZIP and SHA256SUMS.txt into an empty directory. Open PowerShell there and choose one method.
+
+**安装包 / Release archive**
 
 ```powershell
-git clone --branch v1.1.0 --depth 1 https://github.com/copypasteltd/agent-draw-skill.git agent-draw
+$zip = 'agent-draw-v1.2.0.zip'
+$expected = ((Get-Content -LiteralPath './SHA256SUMS.txt' -Raw) -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Checksum mismatch' }
+if (Test-Path './agent-draw') { throw 'Choose an empty directory' }
+Expand-Archive -LiteralPath $zip -DestinationPath .
+$skill = (Resolve-Path ./agent-draw).Path
+$draw = Join-Path $skill 'scripts/draw.py'
+```
+
+**或克隆源码 / Or clone the tagged source**
+
+```powershell
+git clone --branch v1.2.0 --depth 1 https://github.com/copypasteltd/agent-draw-skill.git agent-draw
 $skill = (Resolve-Path ./agent-draw).Path
 $draw = Join-Path $skill 'scripts/draw.py'
 ```
@@ -164,6 +193,7 @@ Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge 
 
 | 需求 / Goal | 操作 / Action |
 |---|---|
+| 真人笔法 / Studio replay | `--real-artist` · `--真人笔法` · `"real_artist": true` |
 | 拟人笔法 / Humanized brushwork | `--humanize` · `--拟人笔法` · `"humanize": true` |
 | 保留纹理 / Retain texture | `--mode exact` 或 / or `--mode balanced` |
 | 纸纹或柔边 / Grain or soft edges | `--style paper` 或 / or `--style soft` |

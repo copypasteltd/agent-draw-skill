@@ -14,6 +14,7 @@ def main():
             c.add_argument('--style',choices=['clean','paper','soft'])
             c.add_argument('--mode',choices=['exact','balanced','diffusion'])
             c.add_argument('--humanize','--拟人笔法',dest='humanize',action='store_true',help='Layered ink and single-pigment passes / 拟人笔法')
+            c.add_argument('--real-artist','--真人笔法',dest='real_artist',action='store_true',help='Studio workflow: revisions, mixing, view rotation')
             c.add_argument('--finish',choices=['source','redraw'])
             g=c.add_mutually_exclusive_group();g.add_argument('--audio',type=Path);g.add_argument('--silent',action='store_true')
         elif cmd=='render':c.add_argument('--reviewed',required=True)
@@ -21,6 +22,7 @@ def main():
     args=parser.parse_args();cmd=args.cmd
     if cmd=='doctor':
         import layers, strokes, movie, score, audit, legacy, balanced, human, pigments, pen_order, subjects
+        import studio, studio_palette, studio_history, studio_view
         for tool in ('ffprobe','ffmpeg'):
             print(sp.check_output([tool,'-version']).splitlines()[0].decode())
         enc=sp.check_output(['ffmpeg','-hide_banner','-encoders'])
@@ -50,8 +52,11 @@ def main():
         need(info.get('engine')==3,'old preview: run preview again')
         for name in ('line.png','flat.png','shadow.png','light.png','motion.npz','preview.jpg','regions.png','finish.png','line-audit.json','process.json'):
             need(sha(folder/name)==info['files'][name], 'preview asset changed: '+name)
-        if p['humanize']:
-            need(info.get('humanize') is True,'not a humanized preview')
+        if p['humanize'] or p['real_artist']:
+            need(info.get('humanize')==p['humanize'] and info.get('real_artist',False)==p['real_artist'],'preview options changed')
+            if p['real_artist']:
+                for name in ('studio.json','studio-review.jpg'):
+                    need(sha(folder/name)==info['files'][name], 'studio plan changed: '+name)
             for name in ('events.json','palette.json','ink-alpha.png','underpaint.png','deep.png'):
                 need(sha(folder/name)==info['files'][name], 'preview asset changed: '+name)
         if p['audio']=='wav':need(sha(root/'music.wav')==info['wav'],'audio changed: redo preview')
@@ -59,7 +64,7 @@ def main():
         target=folder/'audit';target.mkdir();mp4=encode(folder,root,image(master),p)
         r=verify(mp4,folder/'finish.png',p,target);print('OK',mp4,'finish MAE',r['mae']);return
     from layers import regions
-    if p['humanize']:
+    if p['humanize'] or p['real_artist']:
         from human import prepare
         from movie import proof
         folder=new_run(root);print('run',folder,flush=True);dump(folder/'plan.json',p)
@@ -80,9 +85,9 @@ def main():
         from movie import proof
         ink,clean,labels,stages=data;z,order=regions(clean,p,labels,folder)
         counts=plan_motion(p,stages,ink,z,order,folder);proof(folder,original,p)
-    missing=[k for k in (['guides','loose','regions','parts'] if p['humanize'] else ['guides','loose','regions']) if not p[k]]
+    missing=[k for k in (['guides','loose','regions','parts'] if (p['humanize'] or p['real_artist']) else ['guides','loose','regions']) if not p[k]]
     files={f.name:sha(f) for f in folder.iterdir() if f.is_file()}
-    dump(folder/'proof.json',dict(engine=3,humanize=p['humanize'],mode=p['mode'],master=sha(master),files=files,counts=counts,automatic=missing,wav=sha(root/'music.wav') if p['audio']=='wav' else None))
+    dump(folder/'proof.json',dict(engine=3,real_artist=p['real_artist'],humanize=p['humanize'],mode=p['mode'],master=sha(master),files=files,counts=counts,automatic=missing,wav=sha(root/'music.wav') if p['audio']=='wav' else None))
     print(counts,'automatic:',missing,folder/'preview.jpg')
 
 if __name__=='__main__':

@@ -38,3 +38,7 @@ py -3.13 -X utf8 -B $draw verify '新作' '新作/runs/r0002/drawing.mp4'
 ## v1.1.0
 
 在 init 命令末尾添加 `--humanize` 或 `--拟人笔法`。已有工程编辑 `humanize` 再预览。具体步骤、短片帧预算与验收依据见 [拟人笔法](humanize.md)。
+
+## 真人笔法
+
+选择 `--real-artist` 或 `--真人笔法`，单独或与 `--humanize` 组合。查看 [真人笔法与验收](studio.md)。

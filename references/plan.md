@@ -39,3 +39,5 @@
 计划键为 `mode`，新工程默认 `balanced`。使用 `diffusion` 时配 `finish=redraw`，可选 `source`。无 mode 但含 finish 的旧工程按旧扩散引擎加载，无两个字段则兼容初版。`ink_detail` 默认 1，平衡与扩散支持 0.5–1.5。更换模式后重新试绘。
 
 `humanize` 是默认关闭的布尔开关，`parts` 默认为空数组。见 [字段、示例与检查](humanize.md)。已存在的三种 mode 与开关组合使用。
+
+`real_artist` 默认 false，`studio` 参数和事件格式见 [真人笔法](studio.md)。

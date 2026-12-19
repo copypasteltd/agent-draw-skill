@@ -83,7 +83,7 @@ def human_plan(p):
 def brush_index(stage):
     return (0,1,2,3,4,4,5,6)[stage]
 
-def frame_batches(actions,colors,n,origin=0.):
+def frame_batches(actions,colors,n,origin=0.,pick=None):
     """Allocate disjoint frame windows to neighboring single-color batches."""
     spans,pts,times=timing(actions)
     if not actions:return (spans,pts,times),0
@@ -92,11 +92,21 @@ def frame_batches(actions,colors,n,origin=0.):
     available=math.ceil(origin+n)-math.ceil(origin)-1
     need(available>=count, f'need more frames for {count} color batches: increase duration/fps or merge materials')
     work=np.array([sum(x[3] for x in actions[a:b]) for a,b in zip(starts,starts[1:])])
+    holds=np.zeros(count,dtype=int)
+    if pick is not None:
+        # Fund real pen-up frames from the existing stage budget, never by skipping paint samples.
+        budget=min(int(.19*available),max(0,available-count*2))
+        for j in [0,*sorted(range(1,count),key=lambda j:-work[j])]:
+            slots=min(budget, max(1,round(pick['fps']*(.44 if not j else .25))))
+            if slots<2:break
+            holds[j]=slots;budget-=slots
+    available-=int(holds.sum())
     minimum=max(1,min(3,available//count))
     extra=(available-count*minimum)*work/work.sum();frames=minimum+np.floor(extra).astype(int)
     for j in np.argsort(-(extra%1))[:available-frames.sum()]:frames[j]+=1
     k=math.ceil(origin)-origin
-    for a,b,f in zip(starts,starts[1:],frames):
+    for a,b,f,hold in zip(starts,starts[1:],frames,holds):
+        k+=hold
         first,last=spans[a,0],spans[b-1,1];scale=(f-.16)/n/(last-first)
         def warp(v):return (v-first)*scale+(k+.08)/n
         i,j=int(spans[a,4]),int(spans[b-1,5]);times[i:j]=warp(times[i:j]);spans[a:b,:2]=warp(spans[a:b,:2])
@@ -142,11 +152,15 @@ def prepare(original,p,folder,only_ink=False):
     masks,palette=pigments.build(rgb,z,parts,alpha,p)
     dump(folder/'palette.json',{parts[k]['name']:dict(part=parts[k],colors=v) for k,v in palette.items()})
     rng=np.random.default_rng(p['seed']);data={};events=[];checks=[];counts={}
+    studio_log=[]
     def record(i,actions,clip,colors=None,metadata=None):
         total=p['seconds']*p['fps']
         origin=p['cuts'][i]*total; duration=p['cuts'][i+1]*total-origin
-        if i in (3,4,5,6):schedule,batches=frame_batches(actions,colors,duration,origin)
+        if i in (3,4,5,6):schedule,batches=frame_batches(actions,colors,duration,origin,p if p.get('real_artist') else None)
         else:schedule,batches=timing(actions),0
+        if p.get('real_artist'):
+            from studio import stage_events
+            stage_events(i,schedule,p,studio_log,colors,metadata,parts,z.shape)
         for tag,arr in zip(('spans','points','times'),schedule):data[tag+str(i)]=arr
         schedule_log(i,actions,schedule,parts,p,events,colors,metadata)
         replay=Replay(brush_index(i),schedule,clip);replay.advance(1.)
@@ -171,7 +185,7 @@ def prepare(original,p,folder,only_ink=False):
         target=previous.copy()
         for k in keys:target[clip==k]=swatches[k]
         # Contrast is used to budget time. Only the selected color is deposited.
-        stage_runs=painting.plan_pass(clip,keys,previous,target,rng,brush_index(stage)-3,bucket_cap=0)
+        stage_runs=painting.plan_pass(clip,keys,previous,target,rng,brush_index(stage)-3,bucket_cap=.005 if p.get('real_artist') else 0)
         colors=[swatches[int(item[1])] for item in stage_runs]
         extra=[dict(region=parts[regions[x[1]]]['name'],subject=parts[regions[x[1]]]['subject'],
                     material=parts[regions[x[1]]]['material'],coat=coats[x[1]]) for x in stage_runs]
@@ -196,6 +210,9 @@ def prepare(original,p,folder,only_ink=False):
     mask,stat=record(7,actions,z)
     stat['missed']=int(np.sum((before!=finish).any(2)&(mask<255)))
     need(not stat['missed'],'incomplete detail pass')
+    if p.get('real_artist'):
+        from studio import finalize_events
+        finalize_events(folder,p,data,studio_log,events,z)
     dump(folder/'events.json',events);dump(folder/'process.json',checks)
     np.savez_compressed(folder/'motion.npz',**data)
     return counts

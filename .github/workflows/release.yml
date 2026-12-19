@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing stable tag, e.g. v1.1.0'
+        description: 'Existing stable tag, e.g. v1.2.0'
         required: true
         type: string
 permissions:
@@ -34,4 +34,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Agent Draw $VERSION · 拟人笔法" --notes-file RELEASE.md dist/*.zip dist/SHA256SUMS.txt
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Agent Draw $VERSION · 真人笔法 / Studio replay" --notes-file RELEASE.md dist/*.zip dist/SHA256SUMS.txt
