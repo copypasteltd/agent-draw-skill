@@ -34,3 +34,7 @@ py -3.13 -X utf8 -B $draw verify '新作' '新作/runs/r0002/drawing.mp4'
 ## 切换与复测
 
 在 init 时指定 `--mode exact`、`--mode balanced` 或 `--mode diffusion`。默认平衡。旧命令只给 `--finish source` 等价精确复刻，只给 `--finish redraw` 等价扩散重绘。重新 preview 后再 render，之前版本的预览不能直接混用。按 process.json 区分时间图和变宽笔刷的检查项。
+
+## v1.1.0
+
+在 init 命令末尾添加 `--humanize` 或 `--拟人笔法`。已有工程编辑 `humanize` 再预览。具体步骤、短片帧预算与验收依据见 [拟人笔法](humanize.md)。

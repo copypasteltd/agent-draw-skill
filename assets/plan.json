@@ -35,5 +35,7 @@
   ],
   "ink_detail": 1,
   "finish": "source",
-  "mode": "balanced"
+  "mode": "balanced",
+  "humanize": false,
+  "parts": []
 }

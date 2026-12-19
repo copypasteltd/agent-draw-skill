@@ -7,6 +7,9 @@ from strokes import Replay
 from layers import blend
 
 def make_scene(folder, master, p):
+    if p.get('humanize'):
+        from human import scene
+        return scene(folder,master,p)
     if p['mode']!='diffusion':
         from legacy import make_scene as mapped
         return mapped(folder,master,p)

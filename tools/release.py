@@ -4,8 +4,8 @@ import hashlib, subprocess, zipfile, sys, re
 tag = sys.argv[1]
 if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', tag): raise SystemExit('Invalid stable tag')
 out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-files = ['SKILL.md','agents/openai.yaml','assets/plan.json','references/art.md','references/run.md','references/plan.md','scripts/requirements.txt']
-files += ['scripts/'+n+'.py' for n in 'audit balanced legacy core draw ink layers movie painting score strokes'.split()]
+files = ['SKILL.md','agents/openai.yaml','assets/plan.json','references/art.md','references/run.md','references/humanize.md','references/plan.md','scripts/requirements.txt']
+files += ['scripts/'+n+'.py' for n in 'audit balanced legacy human pen_order pigments subjects core draw ink layers movie painting score strokes'.split()]
 archive = out / f'agent-draw-{tag}.zip'
 with zipfile.ZipFile(archive, 'x') as z:
     for f in sorted(files):

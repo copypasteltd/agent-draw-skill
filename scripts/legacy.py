@@ -87,7 +87,7 @@ def path_points(s,basis,wh):
     return np.array([tuple(m.getPosTan(float(v))[0]) for v in np.linspace(0,length,max(4,round(length/2)))])
 
 
-def chains(ink,z,order):
+def chains(ink,z,order,*,whole=False):
     h,w=z.shape; left=set(map(int,np.flatnonzero(skeletonize(ink>.154))))
     offsets=[1,-1,w,-w,w-1,w+1,-w-1,1-w]
     def neighbours(i):
@@ -106,8 +106,9 @@ def chains(ink,z,order):
                 x=j%w-i%w;y=j//w-i//w
                 return (dx*x+dy*y)/math.hypot(x,y)
             i=max(ns,key=tangent)
-        for k in range(0,len(seg),260):
-            a=np.asarray(seg[k:k+260]);n=len(a)
+        stride=len(seg) if whole else 260
+        for k in range(0,len(seg),stride):
+            a=np.asarray(seg[k:k+stride]);n=len(a)
             if n<4:continue
             if a[-1]//w<a[0]//w-6:a=a[::-1]
             key=rank[int(np.bincount(label[a]).argmax())]

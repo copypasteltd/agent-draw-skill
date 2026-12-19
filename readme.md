@@ -12,6 +12,29 @@
 
 These GIFs and 24 stills come from the two original productions, before the engine update. Each silent loop spans the full 90 seconds at 4 fps (360 frames). Open a still for the original frame size. The side-by-side ink comparisons below show the updated engine.
 
+## 拟人笔法 · Humanized brushwork · v1.1.0
+
+[**下载技能 / Skill ZIP**](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.1.0/agent-draw-v1.1.0.zip) · [SHA-256](https://github.com/copypasteltd/agent-draw-skill/releases/download/v1.1.0/SHA256SUMS.txt) · [角色与色票配置 / Guide](references/humanize.md)
+
+在三种模式上单独打开 `--humanize` 或 `--拟人笔法`。默认关闭。先画主体大形和握持关系，再画内部线、装饰与背景。底色、首影、深影、亮部各自选色；普通着色同一帧最多一种前景颜料。最后才按区域恢复纹理。
+
+Enable `--humanize` independently of the three existing modes. It is off by default. Draw the subject and contacts before ornaments. Flats, shadows, deep accents and highlights each use explicit swatches. A paint frame uses at most one foreground pigment; the final texture pass is separate.
+
+![拟人笔法的平涂、阴影与亮部实测 / Humanized coat comparison](docs/gallery/humanized.jpg)
+
+这幅测试图中，人物结构先于缎带，握点先于花朵。裙摆和褶面共用同一底色。上方两段历史动图保留用于对照，不代表打开开关后的效果。
+
+In this test, the figure precedes the ribbon, the grip precedes the flower, and the folds share one base pigment. The two opening loops are historical examples with the switch off.
+
+```text
+/agent-draw 开启拟人笔法，用平衡模式画完人物再画道具。裙子只铺一种红，再换色刻画衣褶。
+/agent-draw Enable humanized brushwork. Block in each material with one color before shading.
+```
+
+在已有工程中设置 `"humanize": true` 并重新试绘。`parts` 对象列表与 `regions` 分开管理；缺少标注时只是轮廓和调色板回退，不能替代针对本图的规划。
+
+Set `humanize` to `true` in an existing project and make a new preview. Keep `parts` separate from occlusion masks in `regions`. Unannotated images fall back to geometric and palette heuristics.
+
 ## 芙兰朵露 · Flandre Scarlet
 
 | 平衡模式 · Balanced | 成品与对照 · Finished work |
@@ -54,7 +77,7 @@ At a 384 px long edge, low change means RGB MAE below 0.1 on a 0–255 scale. A 
 
 [技能说明 / Skill](SKILL.md) · [绘制计划 / Plan](references/plan.md) · [运行指南 / CLI](references/run.md) · [绘画方法 / Art direction](references/art.md)
 
-[下载三模式源码 / Download all three modes](https://github.com/copypasteltd/agent-draw-skill/archive/refs/heads/main.zip) · [旧版 v1.0.0 / Legacy release](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.0.0)
+[源码 / Source](https://github.com/copypasteltd/agent-draw-skill) · [正式版本 / Release v1.1.0](https://github.com/copypasteltd/agent-draw-skill/releases/tag/v1.1.0)
 
 ## 安装与加载 · Install and load
 
@@ -71,12 +94,12 @@ At a 384 px long edge, low change means RGB MAE below 0.1 on a 0–255 scale. A 
 
 ### 1. 获取文件 · Get the files
 
-三模式使用 main 分支。下载源码并解压，或在空目录执行以下命令。已发布的 v1.0.0 没有 `--mode` 参数。
+下载 v1.1.0 的技能 ZIP，解压后将 `$skill` 指向包含 `SKILL.md` 的 `agent-draw` 目录。或在空目录按下面的命令下载指定版本源码。
 
-Use the main branch for all three modes. Extract the source archive or run the commands below in a fresh directory. The earlier v1.0.0 release predates `--mode`.
+Extract the v1.1.0 skill ZIP and set `$skill` to the directory containing `SKILL.md`, or clone the tagged source in an empty directory.
 
 ```powershell
-git clone https://github.com/copypasteltd/agent-draw-skill.git agent-draw
+git clone --branch v1.1.0 --depth 1 https://github.com/copypasteltd/agent-draw-skill.git agent-draw
 $skill = (Resolve-Path ./agent-draw).Path
 $draw = Join-Path $skill 'scripts/draw.py'
 ```
@@ -141,6 +164,7 @@ Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge 
 
 | 需求 / Goal | 操作 / Action |
 |---|---|
+| 拟人笔法 / Humanized brushwork | `--humanize` · `--拟人笔法` · `"humanize": true` |
 | 保留纹理 / Retain texture | `--mode exact` 或 / or `--mode balanced` |
 | 纸纹或柔边 / Grain or soft edges | `--style paper` 或 / or `--style soft` |
 | 自带音乐 / Own music | `--audio ./music.wav`，PCM WAV 与视频等长 / match the video duration |
@@ -161,6 +185,10 @@ Use a new project name. Defaults are 90 seconds, 30 fps, a 1536-pixel long edge 
 精确和平衡使用时间图，按部位检查连续性。扩散模式额外检查 `process.json` 的 `ink_mismatch` 和 `missed`。三种模式都要查看预览及成片联系表。
 
 Inspect continuity for exact and balanced time maps. Diffusion additionally checks ink replay and paint coverage. Review the preview and encoded contact sheet in all modes.
+
+开启拟人笔法时另看 `events.json`、`palette.json`、`underpaint.png` 和 `deep.png`。若帧数不够逐色绘制，增加时长或帧率，不把多色挤进一帧。
+
+With the switch on, inspect the event log, swatches, underpainting and second shadows. Increase duration or fps if there are fewer frames than pigment batches.
 
 ## 扩散重绘的笔刷 · Diffusion brush mechanics
 

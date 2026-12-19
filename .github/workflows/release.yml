@@ -1,9 +1,13 @@
 name: Stable release
 on:
   push:
-    branches: [main]
-    paths: ['.github/workflows/release.yml']
+    tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing stable tag, e.g. v1.1.0'
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -11,17 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      VERSION: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Validate stable version
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/v1.0.0
+          ref: refs/tags/${{ env.VERSION }}
           persist-credentials: false
-      - name: Build installable skill
+      - name: Build skill from tag and check package
         run: |
-          python3 tools/release.py "v1.0.0" dist
+          python3 tools/release.py "$VERSION" dist
           cd dist && sha256sum --check SHA256SUMS.txt
+          unzip -t "agent-draw-$VERSION.zip"
       - name: Publish stable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.0" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Agent Draw v1.0.0" --notes-file RELEASE.md dist/*.zip dist/SHA256SUMS.txt
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Agent Draw $VERSION · 拟人笔法" --notes-file RELEASE.md dist/*.zip dist/SHA256SUMS.txt

@@ -55,6 +55,7 @@ def finite(vals):
 
 def validate(p):
     default=read(HERE.parent/'assets'/'plan.json')
+    p.setdefault('humanize',False);p.setdefault('parts',[])
     p.setdefault('mode','diffusion' if 'finish' in p else 'exact')
     need(p['mode'] in ('balanced','exact','diffusion'), 'unknown rendering mode')
     p.setdefault('finish','redraw' if p['mode']=='diffusion' else 'source')
@@ -81,6 +82,8 @@ def validate(p):
     need(set(p['order'])=={'ink','flat','finish'}, 'order: ink,flat,finish')
     for ids in p['order'].values():
         need(isinstance(ids,list) and len(set(ids))==len(ids) and set(ids)<=names, 'order contains unknown or duplicate name')
+    from subjects import validate_parts
+    validate_parts(p)
     t=0
     for key in p['camera']:
         need(len(key)==4 and finite(key),'camera: [fraction,zoom,x,y]')
@@ -96,6 +99,7 @@ def init(args):
     p=read(HERE.parent/'assets'/'plan.json')
     for k in ('seconds','fps','long_edge','style','seed'):
         if getattr(args,k) is not None:p[k]=getattr(args,k)
+    p['humanize']=getattr(args,'humanize',False)
     if args.mode:p['mode']=args.mode
     elif args.finish:p['mode']='diffusion' if args.finish=='redraw' else 'exact'
     if p['mode']=='diffusion':p['finish']=args.finish or 'redraw'

@@ -114,7 +114,7 @@ def _sweep(x, y, base, energy, covered, grey, rng, stage):
     return np.asarray(path, np.float32)
 
 
-def _flats(region, inside, energy, base):
+def _flats(region, inside, energy, base, bucket_cap=.18):
     # Leave large expanses for broad strokes and specks for small touch-ups.
     _, labels, stats, _ = cv2.connectedComponentsWithStats(inside, connectivity=4)
     for k in np.argsort(-stats[:, 4]):
@@ -123,7 +123,7 @@ def _flats(region, inside, energy, base):
         x, y, w, h, area = map(int, stats[k])
         if area < base**2 * .45:
             break
-        if area > inside.size * .18:
+        if area > inside.size * bucket_cap:
             continue
         box = np.s_[y:y+h, x:x+w]
         component = (labels[box] == k).astype(np.uint8)
@@ -133,14 +133,14 @@ def _flats(region, inside, energy, base):
             energy[box][component != 0] = 0
 
 
-def plan_pass(z, order, before, after, rng, stage):
+def plan_pass(z, order, before, after, rng, stage, *, bucket_cap=.18):
     """Plan one RGB transition, appending any omitted changed region IDs."""
     diff = cv2.absdiff(before, after)
     energy = np.maximum.reduce(cv2.split(diff))
     if not energy.any():
         return []
     grey = cv2.cvtColor(after, cv2.COLOR_RGB2GRAY)
-    covered = np.zeros_like(z)
+    covered = np.zeros(z.shape, np.uint8)
     base = max(5, round(sqrt(z.size) * (.042, .027, .047, .015)[stage]))
     size = 5*base
     actions = []
@@ -150,8 +150,8 @@ def plan_pass(z, order, before, after, rng, stage):
             continue
         inside = (z == region).astype(np.uint8)
         work = energy * inside
-        if stage == 0:
-            actions.extend(_flats(region, inside, work, base))
+        if stage == 0 and bucket_cap > 0:
+            actions.extend(_flats(region, inside, work, base, bucket_cap))
         # Tiles index seeds only. Strokes can freely cross tile boundaries.
         tiles = []
         for y in range(0, z.shape[0], size):

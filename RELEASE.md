@@ -1,11 +1,11 @@
-## Agent Draw 1.0.0 · 首个正式版 / First stable release
+# Agent Draw 1.1.0 · 拟人笔法 / Humanized brushwork
 
-下载 `agent-draw-v1.0.0.zip` 与 `SHA256SUMS.txt`。解压后保留完整的 `agent-draw/` 文件夹。需要 Python 3.13、FFmpeg、FFprobe 和包内依赖清单所列的库。
+[安装与加载 / Install](https://github.com/copypasteltd/agent-draw-skill/blob/v1.1.0/readme.md) · [计划字段 / Planning](https://github.com/copypasteltd/agent-draw-skill/blob/v1.1.0/references/humanize.md)
 
-Download the skill ZIP and checksum below. Keep the extracted `agent-draw/` directory intact. Install Python 3.13, FFmpeg, FFprobe and the Python requirements separately.
+- 新增独立开关 `--humanize` / `--拟人笔法`。默认关闭，保留精确、平衡、扩散三种模式。
+- 主体优先勾线、接触与装饰依赖、材质共用底色、单色换笔、首影与深影分开、局部精修。
+- 新增可审阅的事件、调色板、无墨平涂稿和颜料回放验收。自动规划不等于识别真实物体；正式作品请按图配置 parts。
 
-- 净线、变宽笔触、分区填色与运镜 / Clean ink, tapered strokes, regional painting and camera controls.
-- 支持重绘、保真、配乐和静音 / Redraw or source finish, generated score, WAV or silent output.
-- 先试绘再渲染，提供成片抽帧与验收报告 / Review a preview before rendering, then inspect the contact sheet and audit report.
+Enable `--humanize` on any of the three modes. Existing plans remain opt-in. Draw subject groups and their dependencies before decorations, paint one pigment per batch, and review the action log, underpainting, two shade passes and highlights. The final texture pass is separate.
 
-[安装与首次使用 / Installation and first render](https://github.com/copypasteltd/agent-draw-skill/blob/v1.0.0/readme.md)
+Download **agent-draw-v1.1.0.zip** and **SHA256SUMS.txt**. The skill ZIP excludes examples, third-party assets and dependencies. Requires Python 3.13, the packages in scripts/requirements.txt, FFmpeg and FFprobe.
